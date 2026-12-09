@@ -1,0 +1,296 @@
+openapi: 3.0.3
+info:
+  title: EShop Backend API Specification (Audited for HW06)
+  version: 2.0.0
+  description: >
+    Đặc tả OpenAPI 3.0.3 được chuyển đổi từ api_specification.md và kiểm toán bổ sung
+    các ràng buộc nghiệp vụ từ README.md (FR-01–FR-19, SEC-01–SEC-07).
+servers:
+  - url: http://localhost:3000
+    description: Local EShop Backend Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    StudentIdHeader:
+      name: X-Student-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        example: "23120285"
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: Invalid input parameters
+
+paths:
+  /api/register:
+    post:
+      summary: Đăng ký tài khoản mới (Pool A — FR-01)
+      parameters:
+        - $ref: "#/components/parameters/StudentIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  example: Nguyen Van A
+                email:
+                  type: string
+                  format: email
+                  example: test@domain.com
+                password:
+                  type: string
+                  minLength: 8
+                  pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$'
+                  example: Password123!
+      responses:
+        "200":
+          description: Đăng ký thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, id]
+                properties:
+                  message:
+                    type: string
+                    example: User registered successfully
+                  id:
+                    type: integer
+                    minimum: 1
+        "400":
+          description: Dữ liệu đầu vào không hợp lệ (email sai định dạng, password yếu, thiếu trường)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email đã tồn tại trong hệ thống
+
+  /api/login:
+    post:
+      summary: Đăng nhập lấy JWT token (FR-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Đăng nhập thành công (Không được trả về password plaintext theo SEC-01)
+        "401":
+          description: Sai thông tin đăng nhập
+        "403":
+          description: Tài khoản đang bị tạm khóa
+
+  /api/cart:
+    get:
+      summary: Lấy danh sách sản phẩm trong giỏ hàng (FR-07)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Mảng các item trong giỏ hàng
+    post:
+      summary: Thêm sản phẩm vào giỏ hàng (FR-07)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name, price, quantity]
+              properties:
+                id: { type: integer }
+                name: { type: string }
+                price: { type: integer, minimum: 1 }
+                quantity: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Added to cart
+
+  /api/checkout:
+    post:
+      summary: Đặt hàng từ giỏ hàng (Pool B — FR-08)
+      description: >
+        Yêu cầu JWT hợp lệ và giỏ hàng không rỗng. Backend phải tự tính lại total_amount
+        từ giỏ hàng (không tin tưởng client), xóa giỏ hàng sau khi tạo đơn, và khởi tạo
+        trạng thái đơn là 'pending' (FR-10).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/StudentIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shipping_address]
+              properties:
+                total_amount:
+                  type: integer
+                  minimum: 1
+                  description: Tham số phía client gửi (backend phải tự tính lại theo FR-08)
+                shipping_address:
+                  type: string
+                  minLength: 5
+                  maxLength: 500
+                  example: 123 Le Loi, Q1, TP.HCM
+      responses:
+        "200":
+          description: Đặt hàng thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, orderId]
+                properties:
+                  message:
+                    type: string
+                    example: Checkout successful
+                  orderId:
+                    type: integer
+                    minimum: 1
+        "400":
+          description: Giỏ hàng trống hoặc địa chỉ giao hàng không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Thiếu JWT Token (SEC-02)
+
+  /api/orders/{id}:
+    get:
+      summary: Xem chi tiết đơn hàng (FR-11)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Thông tin chi tiết đơn hàng
+        "404":
+          description: Không tìm thấy đơn hàng
+
+  /api/apply-coupon:
+    post:
+      summary: Áp dụng mã giảm giá (FR-09)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, total_amount]
+              properties:
+                code: { type: string }
+                total_amount: { type: integer }
+                user_id: { type: integer }
+      responses:
+        "200":
+          description: Trả về discount_amount và final_amount
+
+  /api/coupons:
+    get:
+      summary: Lấy danh sách mã giảm giá (FR-17)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Danh sách coupons
+
+  /api/admin/coupons:
+    post:
+      summary: Tạo mã giảm giá mới cho Admin (Pool C — FR-17)
+      description: Yêu cầu JWT hợp lệ và role = 'admin' (FR-12, SEC-03).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/StudentIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, type, discount_value, min_order_amount, expired_at, max_uses_per_user]
+              properties:
+                code:
+                  type: string
+                  pattern: '^[A-Za-z0-9_-]+$'
+                  example: TET2025
+                type:
+                  type: string
+                  enum: [percent, fixed]
+                  example: percent
+                discount_value:
+                  type: integer
+                  minimum: 1
+                  example: 15
+                min_order_amount:
+                  type: integer
+                  minimum: 0
+                  example: 200000
+                expired_at:
+                  type: string
+                  format: date
+                  example: "2026-12-31"
+                max_uses_per_user:
+                  type: integer
+                  minimum: 1
+                  example: 1
+      responses:
+        "200":
+          description: Tạo mã giảm giá thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, id]
+                properties:
+                  message:
+                    type: string
+                    example: Coupon created
+                  id:
+                    type: integer
+                    minimum: 1
+        "400":
+          description: Dữ liệu đầu vào không hợp lệ
+        "401":
+          description: Thiếu JWT Token (SEC-02)
+        "403":
+          description: Tài khoản không có quyền Admin (SEC-03)
+        "409":
+          description: Trùng mã giảm giá (code đã tồn tại)
