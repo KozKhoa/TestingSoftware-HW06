@@ -1,0 +1,11 @@
+node_modules/
+eshop-sut
+eshop-sut/
+eshop-sut/backend/database.sqlite
+*.sqlite
+*.log
+.env
+.DS_Store
+__pycache__/
+*.pyc
+23120285_HW06_AI_API_*.zip

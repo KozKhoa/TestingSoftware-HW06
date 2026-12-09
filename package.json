@@ -1,0 +1,17 @@
+{
+  "name": "testing-software-hw06",
+  "version": "1.0.0",
+  "description": "HW06 API Testing for EShop SUT (23120285)",
+  "private": true,
+  "scripts": {
+    "test:api": "newman run postman/EShop_HW06_Collection.json -e postman/EShop_Local_Environment.json -r cli,htmlextra --reporter-htmlextra-export reports/newman-report.html",
+    "test:ddt": "newman run postman/EShop_Register_DDT_Collection.json -e postman/EShop_Local_Environment.json -d postman/data/register-ddt.csv -r cli,htmlextra --reporter-htmlextra-export reports/newman-ddt-report.html",
+    "test:ci-pass": "newman run postman/EShop_CI_Collection.json -e postman/EShop_Local_Environment.json --folder \"CI Smoke Passing Suite\" -r cli,htmlextra --reporter-htmlextra-export reports/newman-ci-report.html",
+    "test:ci-fail": "newman run postman/EShop_CI_Collection.json -e postman/EShop_Local_Environment.json -r cli,htmlextra --reporter-htmlextra-export reports/newman-ci-report.html"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0",
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
