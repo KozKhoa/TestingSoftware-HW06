@@ -111,8 +111,11 @@ Chi tiết xem tại [`docs/CICD_REPORT.md`](../docs/CICD_REPORT.md).
 
 - **Agent Skill:** [`.agents/skills/api-test-generator/SKILL.md`](../.agents/skills/api-test-generator/SKILL.md)
 - **Script thực thi Python:** [`.agents/skills/api-test-generator/scripts/generate_api_tests.py`](../.agents/skills/api-test-generator/scripts/generate_api_tests.py) (chạy thử nghiệm cho `POST /api/register` sinh tự động 31 base test cases và xuất Postman collection).
+- **Video Demo YouTube:** [https://youtu.be/zm008Vzu8dY](https://youtu.be/zm008Vzu8dY)
 - **Tài liệu thiết kế & Pseudocode:** [`docs/AGENT_SKILL_DESIGN.md`](../docs/AGENT_SKILL_DESIGN.md).
 - **OpenAPI 3.0.3 & Kiểm toán:** [`docs/openapi.yaml`](../docs/openapi.yaml) & [`docs/OPENAPI_AUDIT.md`](../docs/OPENAPI_AUDIT.md).
+
+![Sơ đồ kiến trúc Agent Skill tự vẽ (23120285)](../docs/screenshots/agent_skill_architecture_self_drawn.png)
 
 ---
 
@@ -126,5 +129,5 @@ Trong bài tập kiểm thử API cho hệ thống EShop, công cụ AI giúp t�
 
 ## 8. Phụ lục (Appendices)
 
-- **AI Audit Report:** [`docs/AI_AUDIT_REPORT.md`](../docs/AI_AUDIT_REPORT.md) và [`AI_LOG.md`](../AI_LOG.md)
+- **AI Audit Report:** [`docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`](../docs/%5BAI-02%5D%20-%20FIT@HCMUS%20-%20AI%20Audit%20Report_Vn.docx) và [`AI_LOG.md`](../AI_LOG.md)
 - **Git Commit Log:** [`docs/git_commit_log.txt`](../docs/git_commit_log.txt)

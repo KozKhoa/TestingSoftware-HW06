@@ -51,8 +51,8 @@
 - **Postman & Newman:** [`postman/EShop_HW06_Collection.json`](postman/EShop_HW06_Collection.json) | [`postman/EShop_Local_Environment.json`](postman/EShop_Local_Environment.json) | [`postman/EShop_Register_DDT_Collection.json`](postman/EShop_Register_DDT_Collection.json) | [`reports/newman-report.html`](reports/newman-report.html) | [`docs/POSTMAN_FEATURES.md`](docs/POSTMAN_FEATURES.md)
 - **Báo cáo lỗi (Bug Report):** [`docs/BUG_REPORT.md`](docs/BUG_REPORT.md) & [GitHub Issues (#1–#11)](https://github.com/KozKhoa/TestingSoftware-HW06/issues)
 - **CI/CD Report:** [`docs/CICD_REPORT.md`](docs/CICD_REPORT.md) | [Workflow](.github/workflows/api-tests.yml)
-- **Agent Skill & OpenAPI:** [`.agents/skills/api-test-generator/SKILL.md`](.agents/skills/api-test-generator/SKILL.md) | [`docs/AGENT_SKILL_DESIGN.md`](docs/AGENT_SKILL_DESIGN.md) | [`docs/openapi.yaml`](docs/openapi.yaml)
-- **AI Critique & AI Audit Report:** [`docs/AI_CRITIQUE.md`](docs/AI_CRITIQUE.md) | [`docs/AI_AUDIT_REPORT.md`](docs/AI_AUDIT_REPORT.md) | [`AI_LOG.md`](AI_LOG.md)
+- **Agent Skill & OpenAPI:** [`.agents/skills/api-test-generator/SKILL.md`](.agents/skills/api-test-generator/SKILL.md) | [`docs/AGENT_SKILL_DESIGN.md`](docs/AGENT_SKILL_DESIGN.md) | [Sơ đồ tự vẽ](docs/screenshots/agent_skill_architecture_self_drawn.png) | [Video Demo YouTube](https://youtu.be/zm008Vzu8dY) | [`docs/openapi.yaml`](docs/openapi.yaml)
+- **AI Critique & AI Audit Report:** [`docs/AI_CRITIQUE.md`](docs/AI_CRITIQUE.md) ([PDF](docs/AI_CRITIQUE.pdf)) | [`docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`](docs/%5BAI-02%5D%20-%20FIT@HCMUS%20-%20AI%20Audit%20Report_Vn.docx) | [`AI_LOG.md`](AI_LOG.md)
 - **Git Commit Log:** [`docs/git_commit_log.txt`](docs/git_commit_log.txt)
 
 ---

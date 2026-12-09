@@ -127,3 +127,198 @@ Pipeline [.github/workflows/api-tests.yml](file:///home/khoa/Documents/Four%20ye
 ````
 
 ---
+## [Entry - 2026-12-09 10:50:53] Hướng dẫn tự vẽ sơ đồ kiến trúc Agent Skill (Anti-AI-Cheat)
+
+- **Timestamp:** `2026-12-09 10:50:53`
+- **User / Prompter:** `KozKhoa (@kozkhoa)`
+- **Tools:** `Antigravity (Gemini 4 Hydrogen)`
+- **Description:** `Hướng dẫn chi tiết cách tự vẽ sơ đồ kiến trúc 5 giai đoạn của Agent Skill api-test-generator bằng Excalidraw hoặc draw.io để tuân thủ quy định self-drawn diagram.`
+
+### 1. Prompt (Nguyên văn)
+
+> [!NOTE] Prompt gốc từ người dùng (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+```text
+Oke, hướng dẫn tôi vẽ sơ đồ kiến trúc Agent Skill đi
+```
+
+### 2. AI Response (Nguyên văn)
+
+> [!NOTE] Phản hồi gốc từ AI (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+````markdown
+Để đúng quy định **Anti-AI-Cheat (Mục 7 & 11)** — sơ đồ phải do bạn **tự vẽ (self-drawn)** chứ không phải AI sinh ảnh trực tiếp — bạn có thể dùng **Excalidraw** (https://excalidraw.com) hoặc **draw.io** (https://app.diagrams.net), vẽ trong khoảng 5–10 phút theo đúng kiến trúc 5 giai đoạn trong [AGENT_SKILL_DESIGN.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/AGENT_SKILL_DESIGN.md) và [SKILL.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/.agents/skills/api-test-generator/SKILL.md).
+
+---
+
+### 1. Chọn công cụ & bố cục (Khuyên dùng)
+- **Công cụ:** `excalidraw.com` (nét vẽ tay tự nhiên, rất dễ phân biệt với ảnh AI) hoặc `app.diagrams.net` (chuẩn kỹ thuật).
+- **Hướng sơ đồ:** Vẽ từ **Trái sang Phải** (Left → Right), chia 4 cột rõ ràng: **Inputs → Pipeline Sinh & Kiểm toán → Outputs → Vòng lặp Thực thi (Execution & Feedback)**.
+
+---
+
+### 2. Các khối cần vẽ & mũi tên kết nối
+
+#### Cột 1: Đầu vào (Inputs) — *Khối màu xanh dương nhạt*
+Vẽ 2 khối xếp dọc và nối mũi tên vào Stage 1:
+1. **`API Specification`** (`api_specification.md` / `docs/openapi.yaml`)
+2. **`Business SRS & Security Rules`** (`README.md`: `FR-01`, `FR-08`, `FR-17`, `SEC-01`–`SEC-07`)
+
+#### Cột 2: Lõi xử lý Agent Skill (5 Stages) — *Bọc trong 1 khung nét đứt lớn ghi tiêu đề `AI-Driven API Test Generator (SKILL.md)`*
+1. **Khối `[Stage 1] Spec & Rule Extractor`** (`parse_simple_spec`)
+   - Ghi chú nhỏ bên trong: *Trích xuất Method, Route, Auth/Role, Request Body Schema, Constraints*
+   - Mũi tên → đi xuống/sang **Stage 2** và **Stage 3**.
+2. **Khối `[Stage 2] Domain Partition & Boundary Engine`** (`generate_parameter_cases`)
+   - Ghi chú: *Valid/Invalid classes, min/max boundaries, null, empty, wrong types*
+3. **Khối `[Stage 3] Security, State & Schema Augmenter`**
+   - Ghi chú: *`SEC-01`–`SEC-07` (JWT, Role `403`, XSS, SQLi), State Transitions, `tv4` JSON Schema, LLM augment ≥ 35 cases/API*
+   - Cả **Stage 2** và **Stage 3** nối mũi tên → **Stage 4**.
+4. **Khối `[Stage 4] Human-in-the-Loop Audit Gate`** *(Tô màu vàng/cam để nhấn mạnh vai trò con người)*
+   - Ghi chú: *Gắn nhãn `VALID` / `INCOMPLETE` / `INVALID` + loại bỏ ảo giác (`confirmPassword`, `items`) + thêm ≥ 5 Human-Extended cases*
+   - Có mũi tên phản hồi nét đứt ngược lại Stage 2/3 ghi nhãn: *Sửa sai spec / Bổ sung edge cases*.
+   - Mũi tên → **Stage 5**.
+5. **Khối `[Stage 5] Executable Exporter`** (`export_postman`)
+   - Ghi chú: *Tự động gắn Pre-request Script `X-Student-Id: 23120285` & biến động*
+
+#### Cột 3: Đầu ra (Outputs) — *Khối màu xanh lá nhạt*
+Từ **Stage 5** vẽ mũi tên rẽ ra 3 khối:
+1. **Postman v2.1 Collection + DDT CSV** (`EShop_HW06_Collection.json`, `register-ddt.csv`)
+2. **Tài liệu Test Cases & Audit** (`01..03_*.md`, `HW06_API_TestCases.xlsx`)
+3. **OpenAPI 3.0.3 (Audited)** (`docs/openapi.yaml`)
+
+#### Cột 4: Thực thi & Báo lỗi (Execution Loop) — *Khối màu xám/tím nhạt*
+- Từ **Postman Collection** vẽ mũi tên → **`Newman CLI + GitHub Actions CI/CD`** (chạy trên EShop SUT `localhost:3000`).
+- Xuất ra **`Newman HTML Report`** (`newman-report.html`) và **`Bug Reports / GitHub Issues`** (`#1`–`#11`).
+- Vẽ thêm 1 mũi tên phản hồi nét đứt từ `Bug Reports` quay lại `Stage 4 (Human Audit)` ghi nhãn: *Phát hiện bug mới → bổ sung regression tests*.
+
+---
+
+### 3. Lưu file & Đóng gói nộp bài
+1. Xuất ảnh PNG với tên: `docs/screenshots/agent_skill_architecture_self_drawn.png` (nhớ góc dưới ghi nhỏ `Drawn by: 23120285`).
+2. Nhúng ảnh vào [AGENT_SKILL_DESIGN.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/AGENT_SKILL_DESIGN.md) và [HW06_API_Testing_Report.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/reports/HW06_API_Testing_Report.md) (rồi xuất lại PDF bằng `pandoc` + Chrome nếu cần bản PDF cuối có kèm hình).
+3. Commit + push lên GitHub, cập nhật lại `docs/git_commit_log.txt`, sau đó nén toàn bộ tệp nộp thành `23120285_HW06_AI_API_100.zip`.
+
+*(Mẹo khi vấn đáp nếu được gọi 30%: bạn chỉ cần giải thích vì sao phải tách **Stage 2 + 3** riêng với **Stage 4 Human Audit Gate** — vì AI sinh nhanh nhưng hay bị ảo giác trường dữ liệu và bỏ sót lỗi chuỗi đa bước như `SEC-01` plaintext qua `/api/login`, `SEC-03` thiếu check `role`, và bẫy `0 || 1` trong JS).*
+````
+
+---
+## [Entry - 2026-12-09 11:23:00] Kịch bản quay video demo Agent Skill & API Testing (HW06)
+
+- **Timestamp:** `2026-12-09 11:23:00`
+- **User / Prompter:** `KozKhoa (@kozkhoa)`
+- **Tools:** `Antigravity (Gemini 4 Hydrogen)`
+- **Description:** `Xây dựng kịch bản quay video demo YouTube (~4 phút) trình diễn Agent Skill sinh test cho 1 API (POST /api/register), đối chiếu kiểm toán/mở rộng, chạy Newman trên localhost:3000 với header X-Student-Id: 23120285, và tổng quan GitHub CI/CD & Issues.`
+
+### 1. Prompt (Nguyên văn)
+
+> [!NOTE] Prompt gốc từ người dùng (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+```text
+Cho tôi kịch bản quay video đi
+```
+
+### 2. AI Response (Nguyên văn)
+
+> [!NOTE] Phản hồi gốc từ AI (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+````markdown
+Dưới đây là kịch bản quay video demo YouTube (~3.5–4.5 phút) đáp ứng đúng **Mục 7 đề bài HW06** (*demo Agent Skill sinh test case tự động cho 1 API*), đồng thời kết hợp minh chứng thực thi thật với Newman (`X-Student-Id: 23120285`) và kết quả trên GitHub.
+
+### Chuẩn bị trước khi bấm quay (OBS / SimpleScreenRecorder)
+- **Terminal 1 (Backend):** Khởi chạy sẵn SUT:
+  ```bash
+  cd eshop-sut/backend && node server.js
+  ```
+- **Terminal 2 (Workspace):** Đứng sẵn tại thư mục gốc `HW06`, phóng to cỡ chữ terminal (~16pt) cho dễ đọc.
+- **Trình duyệt / Editor:** Mở sẵn 4 tab:
+  1. [SKILL.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/.agents/skills/api-test-generator/SKILL.md) và [AGENT_SKILL_DESIGN.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/AGENT_SKILL_DESIGN.md) (kèm ảnh sơ đồ bạn đã tự vẽ).
+  2. [02_human_audit_test_cases.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/02_human_audit_test_cases.md) và [03_extended_test_cases.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/03_extended_test_cases.md).
+  3. [newman-report.html](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/reports/newman-report.html).
+  4. GitHub Repository `https://github.com/KozKhoa/TestingSoftware-HW06` (Actions & Issues).
+
+---
+
+### Kịch bản chi tiết theo từng phân cảnh (~4 phút)
+
+#### Cảnh 1: Giới thiệu bài toán & Sơ đồ kiến trúc Agent Skill (0:00 – 0:50)
+- **Màn hình:** Mở [README.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/README.md), sau đó chuyển sang ảnh sơ đồ tự vẽ `agent_skill_architecture_self_drawn.png` và [AGENT_SKILL_DESIGN.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/AGENT_SKILL_DESIGN.md).
+- **Lời thoại gợi ý:**
+  > *"Xin chào thầy cô và các bạn, em là sinh viên MSSV `23120285`. Trong video này em trình bày phần Agent Skill tự động sinh API test cases cho hệ thống EShop trong bài tập HW06. Em lựa chọn 3 API không trùng nhóm gồm `POST /api/register` (Pool A), `POST /api/checkout` (Pool B) và `POST /api/admin/coupons` (Pool C).*
+  > *Đây là sơ đồ kiến trúc 5 giai đoạn của Skill `api-test-generator` do em tự thiết kế: đầu vào là `api_specification.md` và SRS `README.md`; đi qua Stage 1 trích xuất đặc tả, Stage 2 sinh phân vùng miền giá trị và biên, Stage 3 bổ sung bảo mật `SEC-01`–`SEC-07`, trạng thái và schema; đặc biệt ở Stage 4 có cổng kiểm toán bởi con người (`Human Audit Gate`) để loại bỏ ảo giác của AI trước khi Stage 5 xuất ra Postman Collection v2.1."*
+
+#### Cảnh 2: Trình diễn Agent Skill & Script Python sinh test cho `POST /api/register` (0:50 – 1:50)
+- **Màn hình:** Mở nhanh [SKILL.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/.agents/skills/api-test-generator/SKILL.md) và [generate_api_tests.py](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/.agents/skills/api-test-generator/scripts/generate_api_tests.py), sau đó chuyển sang **Terminal 2** chạy lệnh demo:
+  ```bash
+  python3 .agents/skills/api-test-generator/scripts/generate_api_tests.py \
+    --spec eshop-sut/api_specification.md \
+    --endpoint "POST /api/register" \
+    --student-id 23120285 \
+    --out /tmp/demo_register.json
+  ```
+  *(Mở nhanh `/tmp/demo_register.json` hoặc `head -n 35 /tmp/demo_register.json` để chỉ vào Collection Pre-request Script có `X-Student-Id: 23120285`.)*
+- **Lời thoại gợi ý:**
+  > *"Đây là file `SKILL.md` định nghĩa quy trình cho AI Agent và script Python prototype đi kèm. Khi em truyền vào đặc tả `api_specification.md`, endpoint `POST /api/register` và MSSV `23120285`, công cụ tự động phân tích 3 tham số `name`, `email`, `password`, sinh ra 31 test cases cơ sở bao gồm trường thiếu, `null`, XSS, SQL injection, định dạng email, độ mạnh mật khẩu và mass assignment, đồng thời xuất thành Postman Collection tự động chèn header `X-Student-Id: 23120285`."*
+
+#### Cảnh 3: Quy trình AI Generate → Human Audit → Human Extend (1:50 – 2:45)
+- **Màn hình:** Chuyển sang [02_human_audit_test_cases.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/02_human_audit_test_cases.md) (cuộn tới các dòng `INVALID`/`INCOMPLETE` như `REG-24`, `REG-32`, `CHK-27`, `CPN-05`) và [03_extended_test_cases.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/03_extended_test_cases.md).
+- **Lời thoại gợi ý:**
+  > *"Sau khi kết hợp AI hoàn thiện đủ 36 test cases mỗi API (tổng 108 cases), em thực hiện Human Audit. Ví dụ ở `REG-24`, AI bị ảo giác sinh test `confirmPassword` vốn chỉ có ở UI mà không có trong API spec; hoặc ở `REG-32` kỳ vọng sai HTTP `201` thay vì `200`. Tổng cộng em đánh nhãn 88 `VALID`, 14 `INCOMPLETE` và 6 `INVALID`.*
+  > *Tiếp theo, em mở rộng thêm 18 test cases (6 case/API) mà AI bỏ sót, như `REG-EXT-04` xác minh mật khẩu plaintext qua phản hồi `/api/login`, `CHK-EXT-01` kiểm tra thao túng giá `1 ₫` lưu trong `orders`, hay `CPN-EXT-01` và `CPN-EXT-02` phát hiện lỗi phân quyền Admin `SEC-03` và bẫy JavaScript `0 || 1`."*
+
+#### Cảnh 4: Chạy Newman thực tế trên `localhost:3000` & Báo cáo HTML (2:45 – 3:35)
+- **Màn hình:** Trên **Terminal 2**, chạy Newman với collection đã tạo từ Agent Skill (hoặc chạy full suite `npm run test:api`), chỉ rõ dòng log `[Pre-request] ... | X-Student-Id: 23120285`, rồi chuyển qua tab trình duyệt xem [newman-report.html](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/reports/newman-report.html):
+  ```bash
+  ./node_modules/.bin/newman run /tmp/demo_register.json -e postman/EShop_Local_Environment.json -r cli
+  ```
+  *(Hoặc chạy bộ đầy đủ: `npm run test:api`)*
+- **Lời thoại gợi ý:**
+  > *"Bây giờ em chạy bộ kiểm thử bằng Newman trên `http://localhost:3000`. Như trên console có thể thấy mỗi request đều mang header `X-Student-Id: 23120285`. Với bộ đầy đủ 126 API test cases, kết quả đạt 41 Passed và 85 Failed — toàn bộ các case Fail đều bắt trúng 11 lỗi thật trong EShop backend như lưu mật khẩu plaintext, thao túng giá `1 ₫`, không xóa giỏ hàng và leo thang đặc quyền tạo coupon."*
+
+#### Cảnh 5: Minh chứng GitHub Issues & CI/CD Pipeline (3:35 – 4:10)
+- **Màn hình:** Mở tab GitHub Issues (`#1`–`#11`) và 2 lần chạy GitHub Actions (`#48223082975` màu xanh và `#48223166488` màu đỏ lỗi `CPN-EXT-01`).
+- **Lời thoại gợi ý:**
+  > *"Cuối cùng, toàn bộ 11 lỗi thật đã được báo cáo lên GitHub Issues kèm ảnh minh họa. Em cũng đã tích hợp Newman vào GitHub Actions với 2 sample commits minh họa: một commit xanh toàn bộ (`Run #48223082975`) và một commit phát hiện đúng 1 test case bảo mật fail (`Run #48223166488`). Cảm ơn thầy cô và các bạn đã theo dõi!"*
+  *(Sau khi quay xong nhớ xóa file tạm: `rm -f /tmp/demo_register.json`.)*
+````
+
+---
+## [Entry - 2026-12-09 11:51:19] Bổ sung video link, sơ đồ tự vẽ, thay thế AI Audit Report bằng mẫu [AI-02] và cập nhật Git log
+
+- **Timestamp:** `2026-12-09 11:51:19`
+- **User / Prompter:** `KozKhoa (@kozkhoa)`
+- **Tools:** `Antigravity (Gemini 4 Hydrogen), Python lxml, Pandoc, Google Chrome, LibreOffice, Git`
+- **Description:** `Nhúng link video YouTube và ảnh sơ đồ tự vẽ vào AGENT_SKILL_DESIGN.md, README.md, HW06_API_Testing_Report.md/.pdf; sao chép và điền đầy đủ mẫu FIT@HCMUS [AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx; xóa AI_AUDIT_REPORT.md/.pdf cũ; commit, push và cập nhật docs/git_commit_log.txt.`
+
+### 1. Prompt (Nguyên văn)
+
+> [!NOTE] Prompt gốc từ người dùng (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+```text
+video link: https://youtu.be/zm008Vzu8dY và screenshot cho sơ đồ tự vẽ ở /home/khoa/Documents/Four years/Kiểm thử phần mềm/Homeworks/HW06/docs/screenshots/agent_skill_architecture_self_drawn.png rồi, bổ sung và báo cáo đi. Còn ai audit report thì copy file /home/khoa/Documents/Four years/Kiểm thử phần mềm/Homeworks/AI Templates/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx và edit trên file đó, chưa cần export ra pdf, xóa các file audit report cũ đi. Commit, push và cập nhật git log
+```
+
+### 2. AI Response (Nguyên văn)
+
+> [!NOTE] Phản hồi gốc từ AI (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+````markdown
+Tôi đã hoàn tất việc cập nhật báo cáo, thay thế biểu mẫu AI Audit Report theo chuẩn FIT@HCMUS, xóa file cũ, commit và push lên `KozKhoa/TestingSoftware-HW06`.
+
+### Các nội dung đã thực hiện
+1. **Bổ sung Video Demo & Sơ đồ tự vẽ vào báo cáo:**
+   - Nhúng liên kết video YouTube (`https://youtu.be/zm008Vzu8dY`) và ảnh sơ đồ tự vẽ [agent_skill_architecture_self_drawn.png](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/screenshots/agent_skill_architecture_self_drawn.png) vào [AGENT_SKILL_DESIGN.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/AGENT_SKILL_DESIGN.md), [README.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/README.md), và [HW06_API_Testing_Report.md](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/reports/HW06_API_Testing_Report.md).
+   - Xuất lại bản PDF báo cáo chính [HW06_API_Testing_Report.pdf](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/reports/HW06_API_Testing_Report.pdf) (đã bao gồm ảnh sơ đồ và link video).
+
+2. **Thay thế AI Audit Report bằng biểu mẫu `[AI-02]`:**
+   - Sao chép và điền nội dung trực tiếp vào [[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/%5BAI-02%5D%20-%20FIT@HCMUS%20-%20AI%20Audit%20Report_Vn.docx) (chưa export PDF theo yêu cầu):
+     - Điền thông tin sinh viên (`MSSV: 23120285`, `HW#06`, `09/12/2026`, `Antigravity (Gemini 4 Hydrogen)`).
+     - Thay thế hàng mẫu và điền đủ **10 Artifacts** kèm verdict (`VALID` / `INVALID` / `INCOMPLETE`), dẫn chiếu ISTQB/RFC/SRS và tô sáng vàng phần sửa ở cột `(5) Bản SV sửa`.
+     - Điền bảng tổng kết (`108` test cases: `88` VALID `81.48%`, `6` INVALID `5.56%`, `14` INCOMPLETE `12.96%`), kết luận 147 chữ, và Mandatory Disclosure.
+   - Đã xóa 2 file cũ (`docs/AI_AUDIT_REPORT.md` và `docs/AI_AUDIT_REPORT.pdf`).
+   - **Lưu ý nhỏ:** Trong file `.docx` mới, bạn nhớ mở lên điền nốt 3 thông tin cá nhân đang để placeholder: `[ĐIỀN HỌ TÊN IN HOA]`, `[ĐIỀN LỚP / KHÓA]` và `[ĐIỀN TÊN GIẢNG VIÊN]` (và ký tên) trước khi xuất PDF nộp Moodle.
+
+3. **Commit, Push & Cập nhật Git Commit Log:**
+   - Đã commit thay đổi, cập nhật đầy đủ [git_commit_log.txt](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/docs/git_commit_log.txt) và push lên `origin/main`.
+````
+
+---

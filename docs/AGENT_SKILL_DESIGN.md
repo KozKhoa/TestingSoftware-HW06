@@ -1,7 +1,8 @@
 # Thiết Kế Agent Skill: AI-Driven API Test Generator (G9.5)
 
 > **Skill Path:** [`.agents/skills/api-test-generator/SKILL.md`](../.agents/skills/api-test-generator/SKILL.md)  
-> **Generator Prototype:** [`generate_api_tests.py`](../.agents/skills/api-test-generator/scripts/generate_api_tests.py)
+> **Generator Prototype:** [`generate_api_tests.py`](../.agents/skills/api-test-generator/scripts/generate_api_tests.py)  
+> **Video Demo (YouTube):** [https://youtu.be/zm008Vzu8dY](https://youtu.be/zm008Vzu8dY)
 
 ---
 
@@ -13,10 +14,9 @@
 4. **Stage 4 — Human Audit Gate (HITL):** Đánh nhãn `VALID` / `INVALID` / `INCOMPLETE`, loại bỏ trường ảo giác do LLM bịa ra (ví dụ `confirmPassword` ở backend `/api/register`), và bổ sung ≥ 5 Human-Extended test cases cho các lỗi đặc thù ngôn ngữ/nghiệp vụ (ví dụ bẫy `0 || 1` trong JS).
 5. **Stage 5 — Executable Exporter:** Xuất tập hợp kết quả sang **Postman Collection v2.1** (tự động chèn `X-Student-Id` ở Collection Pre-request Script), **DDT CSV**, **Markdown**, và **Excel (.xlsx)**.
 
-> [!IMPORTANT]
-> **Lưu ý quy định Anti-AI-Cheat (Mục 7 & 11):**  
-> Sơ đồ kiến trúc nộp bài **phải do sinh viên tự vẽ (self-drawn)** bằng draw.io / Excalidraw / Lucidchart (không dùng AI tạo ảnh trực tiếp) và lưu tại `docs/screenshots/agent_skill_architecture_self_drawn.png`.  
-> Bố cục gợi ý tự vẽ: `Inputs (api_specification.md + README.md)` → `[1. Spec & Rule Extractor]` → `[2. Partition & Boundary Engine]` + `[3. Security & State Engine]` → `[4. Human Audit Gate (VALID/INVALID/INCOMPLETE)]` → `[5. Postman + Newman + Excel Exporter]`.
+### Sơ đồ Kiến trúc Self-Drawn (Drawn by: 23120285)
+
+![Sơ đồ kiến trúc Agent Skill tự vẽ](screenshots/agent_skill_architecture_self_drawn.png)
 
 ---
 
