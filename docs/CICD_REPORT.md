@@ -24,6 +24,9 @@ Pipeline tự động kích hoạt trên mọi sự kiện `push` và `pull_requ
 
 > Sau khi ghi nhận kết quả Run 2, commit [`3306e52`](https://github.com/KozKhoa/TestingSoftware-HW06/commit/3306e52) đã khôi phục workflow về `npm run test:ci-pass` để giữ trạng thái nhánh `main` ổn định.
 
+### Trang GitHub Actions (Lịch sử chạy PASS & FAIL)
+![GitHub Actions History](screenshots/github_actions_page.png)
+
 ### Ảnh minh họa Run 1 (All Passing)
 ![CI/CD Pass Run](screenshots/cicd_pass_run.png)
 

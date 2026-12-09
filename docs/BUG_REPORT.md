@@ -8,6 +8,8 @@
 
 ## Tổng hợp 11 Lỗi Phát Hiện (Đã báo cáo trên GitHub Issues)
 
+![Trang GitHub Issues KozKhoa/TestingSoftware-HW06](screenshots/github_issues_page.png)
+
 | Bug ID | Endpoint | Mức độ | Tiêu đề ngắn | Test Cases phát hiện | GitHub Issue |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BUG-01** | `POST /api/register` | **Critical** | Lưu và trả về mật khẩu dạng plaintext (`SEC-01`) | `REG-30`, `REG-EXT-04` | [Issue #1](https://github.com/KozKhoa/TestingSoftware-HW06/issues/1) |

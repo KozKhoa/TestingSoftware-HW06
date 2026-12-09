@@ -322,3 +322,49 @@ Tôi đã hoàn tất việc cập nhật báo cáo, thay thế biểu mẫu AI 
 ````
 
 ---
+## [Entry - 2026-12-09 11:55:40] Kiểm tra đầy đủ điều kiện nộp bài và đóng gói 23120285_HW06_AI_API_100.zip
+
+- **Timestamp:** `2026-12-09 11:55:40`
+- **User / Prompter:** `KozKhoa (@kozkhoa)`
+- **Tools:** `Antigravity (Gemini 4 Hydrogen), Google Chrome, Pandoc, Zip, Git`
+- **Description:** `Chụp ảnh trang GitHub Issues và GitHub Actions thật của KozKhoa/TestingSoftware-HW06, nhúng vào BUG_REPORT.md/.pdf và CICD_REPORT.md, kiểm tra toàn bộ checklist Mục 14, commit/push/cập nhật git log, và đóng gói 23120285_HW06_AI_API_100.zip.`
+
+### 1. Prompt (Nguyên văn)
+
+> [!NOTE] Prompt gốc từ người dùng (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+```text
+Kiểm tra và đóng gói file zip cho tôi đi
+```
+
+### 2. AI Response (Nguyên văn)
+
+> [!NOTE] Phản hồi gốc từ AI (Không chỉnh sửa, không tóm tắt, giữ nguyên 100%)
+
+````markdown
+Tôi đã kiểm tra toàn bộ checklist nộp bài (Mục 14), bổ sung thêm ảnh chụp trang GitHub Issues & GitHub Actions công khai, đồng bộ Git/GitHub, và đóng gói hoàn chỉnh file **[23120285_HW06_AI_API_100.zip](file:///home/khoa/Documents/Four%20years/Kiểm%20thử%20phần%20mềm/Homeworks/HW06/23120285_HW06_AI_API_100.zip)**.
+
+### 1. Kết quả kiểm tra đối chiếu Mục 14 (Submission Checklist)
+
+| Hạng mục bắt buộc | Tệp trong gói `.zip` | Trạng thái |
+| :--- | :--- | :---: |
+| **Tên file đúng chuẩn** | `23120285_HW06_AI_API_100.zip` | Đạt |
+| **Main Report (MD + PDF)** | `reports/HW06_API_Testing_Report.md`, `reports/HW06_API_Testing_Report.pdf` | Đạt |
+| **README (Self-assessment + Summary)** | `README.md` (kèm link GitHub repo công khai `KozKhoa/TestingSoftware-HW06`) | Đạt |
+| **Postman Collection & Newman HTML** | `postman/*.json`, `postman/data/register-ddt.csv`, `reports/newman-report.html`, `reports/newman-ddt-report.html`, `docs/POSTMAN_FEATURES.md` | Đạt |
+| **CI/CD Report & Workflow** | `docs/CICD_REPORT.md`, `.github/workflows/api-tests.yml`, `docs/screenshots/cicd_*.png`, `docs/screenshots/github_actions_page.png` | Đạt |
+| **Excel Test Cases & Summary** | `reports/HW06_API_TestCases.xlsx` | Đạt |
+| **Agent Skill, Diagram & Pseudocode** | `docs/screenshots/agent_skill_architecture_self_drawn.png`, `docs/AGENT_SKILL_DESIGN.md`, `.agents/skills/api-test-generator/` | Đạt |
+| **OpenAPI (Optional + Audited)** | `docs/openapi.yaml`, `docs/OPENAPI_AUDIT.md` | Đạt |
+| **Bug Report & GitHub Issues Screenshots** | `docs/BUG_REPORT.md`, `docs/BUG_REPORT.pdf`, `docs/screenshots/bug_*.png`, `docs/screenshots/github_issues_page.png` | Đạt |
+| **AI Critique (MD + PDF, 200–300 words)** | `docs/AI_CRITIQUE.md`, `docs/AI_CRITIQUE.pdf` (245 từ) | Đạt |
+| **AI Audit Report & Log** | `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`, `AI_LOG.md` | Đạt *(xem lưu ý dưới)* |
+| **Git Commit Log** | `docs/git_commit_log.txt` | Đạt |
+| **Loại trừ file rác** | Không chứa `node_modules/`, `.git/`, `eshop-sut/`, `database.sqlite` | Đạt |
+
+### 2. Lưu ý quan trọng trước khi nộp lên Moodle
+1. **Điền 3 chỗ trống cá nhân trong `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`:** File `.docx` hiện vẫn còn 3 placeholder `[ĐIỀN HỌ TÊN IN HOA]`, `[ĐIỀN LỚP / KHÓA]` và `[ĐIỀN TÊN GIẢNG VIÊN]` ở bảng Thông tin & Chữ ký. Nếu nộp bản đầy đủ tên/lớp hoặc xuất thêm PDF cho mẫu AI-02, bạn mở file `.docx` điền 3 ô đó và chạy lại lệnh đóng gói zip tương tự là xong.
+2. **File `reports/newman-report.html`:** Trong git hiện có bản cập nhật mới từ lúc bạn chạy lại `npm run test:api`; tôi đã giữ nguyên bản mới nhất này đưa vào `.zip`.
+````
+
+---
