@@ -1,0 +1,148 @@
+commit d105fcc706e95c701061d7c31a4595b559cec2ba (HEAD -> main)
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:47:27 2026 +0700
+
+    docs(docs): add verbatim AI usage log in AI_LOG.md
+
+ AI_LOG.md | 129 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 129 insertions(+)
+
+commit b0b60ea1ede65aec341983f7cd542b3951fd6db2
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:46:57 2026 +0700
+
+    docs(reports): add main report, bug report, ci report, critique, readme, and pdfs
+
+ README.md                           |  74 ++++++++++++++++++++
+ docs/AI_AUDIT_REPORT.md             |  38 +++++++++++
+ docs/AI_AUDIT_REPORT.pdf            | Bin 0 -> 96543 bytes
+ docs/AI_CRITIQUE.md                 |   3 +
+ docs/AI_CRITIQUE.pdf                | Bin 0 -> 46335 bytes
+ docs/BUG_REPORT.md                  |  44 ++++++++++++
+ docs/BUG_REPORT.pdf                 | Bin 0 -> 582705 bytes
+ docs/CICD_REPORT.md                 |  31 +++++++++
+ docs/POSTMAN_FEATURES.md            |  11 +++
+ docs/screenshots/cicd_fail_run.png  | Bin 0 -> 122014 bytes
+ docs/screenshots/cicd_pass_run.png  | Bin 0 -> 77256 bytes
+ reports/HW06_API_Testing_Report.md  | 130 ++++++++++++++++++++++++++++++++++++
+ reports/HW06_API_Testing_Report.pdf | Bin 0 -> 593655 bytes
+ 13 files changed, 331 insertions(+)
+
+commit 3306e526f3db33655901715e1e5f71d5fad03567
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:45:13 2026 +0700
+
+    feat(ai-skill): add api-test-generator skill, openapi spec, and restore passing ci
+
+ .agents/skills/api-test-generator/SKILL.md         |  49 ++++
+ .../scripts/generate_api_tests.py                  | 237 +++++++++++++++++
+ .github/workflows/api-tests.yml                    |   2 +-
+ docs/AGENT_SKILL_DESIGN.md                         | 126 +++++++++
+ docs/OPENAPI_AUDIT.md                              |  12 +
+ docs/openapi.yaml                                  | 296 +++++++++++++++++++++
+ 6 files changed, 721 insertions(+), 1 deletion(-)
+
+commit 386581ad2daf3b6dfe58127a5d9f42e4cc7ba0dd (origin/main, origin/HEAD)
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:44:28 2026 +0700
+
+    test(ci): enable security regression gate for single-failure sample run
+
+ .github/workflows/api-tests.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 5256fa5ac2b928db6a5d6ec702edd7264fb6494f
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:43:48 2026 +0700
+
+    fix(ci): include setup folder in test:ci-pass script
+
+ package.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 47728660a4bacab05f93e5f9224f50163f40f07a
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:42:28 2026 +0700
+
+    chore(ci): add github actions newman pipeline and evidence screenshots
+
+ .github/workflows/api-tests.yml                    |  50 +++++++++++++++++++++
+ docs/screenshots/bug_checkout_tampering_cart.png   | Bin 0 -> 245635 bytes
+ docs/screenshots/bug_coupon_sec03_role_500.png     | Bin 0 -> 158536 bytes
+ docs/screenshots/bug_register_sec01_validation.png | Bin 0 -> 163223 bytes
+ docs/screenshots/newman_ddt_summary.png            | Bin 0 -> 115296 bytes
+ docs/screenshots/newman_summary.png                | Bin 0 -> 125045 bytes
+ docs/screenshots/pre_request_x_student_id.png      | Bin 0 -> 114110 bytes
+ 7 files changed, 50 insertions(+)
+
+commit a18cebcde13cbfd19b7545e0aa06f6dc3eff57ae
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:41:40 2026 +0700
+
+    feat(postman): add postman collections, ddt csv, excel suite, and newman reports
+
+ postman/EShop_CI_Collection.json           |   2796 +
+ postman/EShop_HW06_Collection.json         |   8132 +
+ postman/EShop_Local_Environment.json       |     36 +
+ postman/EShop_Register_DDT_Collection.json |     98 +
+ postman/data/register-ddt.csv              |      9 +
+ reports/HW06_API_TestCases.xlsx            |    Bin 0 -> 20823 bytes
+ reports/newman-cli-output.txt              |   2490 +
+ reports/newman-ddt-cli-output.txt          |    146 +
+ reports/newman-ddt-report.html             |   3374 +
+ reports/newman-full-result.json            | 591397 ++++++++++++++++++++++++++
+ reports/newman-report.html                 |  44943 ++
+ scripts/generate_excel.js                  |    106 +
+ scripts/generate_postman.js                |    515 +
+ 13 files changed, 654042 insertions(+)
+
+commit 3ce1d2e93ed6dd22ac2e3851756f14fed9611de6
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:39:28 2026 +0700
+
+    test(docs): add 18 human-extended security and state test cases
+
+ docs/03_extended_test_cases.md | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+
+commit 4074c0d517232e230c35a6a0cfb2671f01777f93
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:39:28 2026 +0700
+
+    docs(docs): audit and correct AI-generated test cases
+
+ docs/02_human_audit_test_cases.md | 134 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 134 insertions(+)
+
+commit 4f7e44a3f70cb117e37df4ec70b3b7cf80342a9e
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:39:28 2026 +0700
+
+    test(docs): generate 108 AI test cases for 3 selected APIs
+
+ docs/01_ai_generated_test_cases.md |  127 ++
+ scripts/generate_docs.js           |   74 +
+ scripts/test_catalog.js            | 2654 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 2855 insertions(+)
+
+commit 621cfbb376c584048c14d5a9b7e99886541910fe
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:36:53 2026 +0700
+
+    chore(setup): configure gitignore, package.json, and newman dependencies
+
+ .gitignore        |   11 +
+ package-lock.json | 4748 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ package.json      |   17 +
+ 3 files changed, 4776 insertions(+)
+
+commit 0487d3e284bd64a7ff31c4016b1ae5e56cc77ff0
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:28:14 2026 +0700
+
+    init
+
+ 2026.HW06.API Testing_En.md  | 197 +++++++++++++++++++++++++++++++++++++++++++
+ 2026.HW06.API Testing_En.pdf | Bin 0 -> 455391 bytes
+ eshop-sut                    |   1 +
+ 3 files changed, 198 insertions(+)
