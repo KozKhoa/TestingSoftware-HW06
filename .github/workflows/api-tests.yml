@@ -40,7 +40,7 @@ jobs:
           exit 1
 
       - name: Run Newman API Test Suite
-        run: npm run test:ci-pass
+        run: npm run test:ci-fail
 
       - name: Upload Newman HTML Report
         if: always()
