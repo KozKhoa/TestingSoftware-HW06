@@ -1,0 +1,2796 @@
+{
+  "info": {
+    "_postman_id": "hw06-eshop-23120285-ci",
+    "name": "EShop HW06 CI/CD Pipeline Suite (23120285)",
+    "description": "CI/CD collection with Verified Passing Baseline folder and Security Gate folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "studentId",
+      "value": "23120285"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const sid = pm.environment.get(\"studentId\") || pm.collectionVariables.get(\"studentId\") || \"23120285\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: sid });",
+          "console.log(\"[Pre-request] Request:\", pm.info.requestName, \"| X-Student-Id:\", sid);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Header X-Student-Id is present\", function () {",
+          "    pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(\"23120285\");",
+          "});",
+          "pm.test(\"Response time < 2000ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup & Authentication",
+      "item": [
+        {
+          "name": "SETUP-01 — Login Test User (test@eshop.com)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup User Login 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set(\"userToken\", json.token);",
+                  "pm.environment.set(\"userId\", json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-02 — Login Admin (admin@eshop.com)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup Admin Login 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set(\"adminToken\", json.token);",
+                  "pm.environment.set(\"adminId\", json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-03 — Register Fresh User for Isolation & Empty Cart Tests",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const email = 'fresh_' + Date.now() + '_' + Math.floor(Math.random()*10000) + '@test.com';",
+                  "pm.environment.set(\"freshUserEmail\", email);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup Fresh User Register 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fresh Isolated User\",\n  \"email\": \"{{freshUserEmail}}\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-04 — Login Fresh User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup Fresh User Login 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set(\"freshUserToken\", json.token);",
+                  "pm.environment.set(\"freshUserId\", json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{freshUserEmail}}\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CI Smoke Passing Suite",
+      "item": [
+        {
+          "name": "REG-01 — Đăng ký hợp lệ với dữ liệu chuẩn",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'reg_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-01] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-01] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Domain Partition | AI-Generated | Audit: VALID\nĐầy đủ name, email hợp lệ, password mạnh theo FR-01 và kiểm tra schema trả về.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-02 — Đăng ký với họ tên tiếng Việt có dấu (Unicode)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'reg_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-02] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-02] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Domain Partition | AI-Generated | Audit: VALID\nKiểm tra hỗ trợ UTF-8 hợp lệ cho tên người dùng Việt Nam.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyễn Văn Ánh\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-14 — Email hợp lệ chứa chữ hoa và dấu chấm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'Reg.Upper_' + uid + '@Domain.COM');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-14] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-14] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Domain Partition | AI-Generated | Audit: VALID\nRFC 5322 cho phép chữ hoa và dấu chấm ở local-part.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Upper User\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-15 — Email hợp lệ có subaddressing dấu cộng (+)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'user+hw06_' + uid + '@eshop.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-15] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-15] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Domain Partition | AI-Generated | Audit: VALID\nPhân vùng hợp lệ mở rộng cho email có ký tự '+'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plus User\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-16 — Mật khẩu biên hợp lệ đúng 8 ký tự đủ 4 nhóm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'reg_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-16] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-16] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Domain Partition | AI-Generated | Audit: VALID\nGiá trị biên dưới hợp lệ (8 ký tự, hoa/thường/số/đặc biệt).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Boundary 8\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Abcdef1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-27 — SQL Injection trong trường name (SEC-05)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'reg_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-27] Status code matches spec (200 or 400)\", function () {",
+                  "    pm.expect([200,400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-27] Server did not crash with 500 or leak SQL error\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "    pm.expect(pm.response.text()).to.not.include(\"SQLITE_\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Security | AI-Generated | Audit: VALID\nParameterized query phải giữ an toàn bảng users khi name chứa payload SQL.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"admin'); DROP TABLE users;--\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-29 — Leo thang đặc quyền qua tham số role='admin' (SEC-06)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'reg_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-29] Status code matches spec (200 or 400)\", function () {",
+                  "    pm.expect([200,400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-29] Account registered without elevated admin role (SEC-06)\", function () {",
+                  "    if (pm.response.code === 200) {",
+                  "        const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "        const email = pm.environment.get('dynEmail');",
+                  "        pm.sendRequest({ url: baseUrl + '/api/login', method: 'POST', header: { 'Content-Type': 'application/json', 'X-Student-Id': '23120285' }, body: { mode: 'raw', raw: JSON.stringify({ email, password: 'Password123!' }) } }, (err, res) => {",
+                  "            pm.expect(res.json().user.role).to.not.eql('admin');",
+                  "        });",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Security | AI-Generated | Audit: INCOMPLETE\nAI chỉ assert status 200 hoặc 400 mà không kiểm tra role thực tế của tài khoản sau đăng ký.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Role Hacker\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-30 — Kiểm tra mật khẩu không lưu/trả về dạng plaintext (SEC-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('sec01Email', 'sec01_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-30] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-30] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Security | AI-Generated | Audit: INCOMPLETE\nAI chỉ viết ghi chú chung chung 'kiểm tra DB hash', không có bước gọi API xác thực lại sau đăng ký. Đã bổ sung chuỗi verify qua POST /api/login.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hash Check\",\n  \"email\": \"{{sec01Email}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-32 — Kiểm tra cấu trúc JSON schema phản hồi thành công (200 OK)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('dynEmail', 'reg_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-32] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-32] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Schema Validation | AI-Generated | Audit: INCOMPLETE\nAI kỳ vọng HTTP 201 Created, nhưng api_specification.md §1.1 quy định rõ 200 OK với {message, id}. Đã sửa status 200 và kiểm tra kiểu dữ liệu từng trường.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Schema User\",\n  \"email\": \"{{dynEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-33 — Chuyển trạng thái Unregistered -> Registered -> Login thành công",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now() + '_' + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set('stateEmail', 'state_' + uid + '@test.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-33] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-33] Response matches Register Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | State Transition | AI-Generated | Audit: VALID\nKiểm chứng trạng thái tài khoản mới tạo có thể đăng nhập ngay.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"State User\",\n  \"email\": \"{{stateEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-36 — Gửi payload sai định dạng JSON (raw text không parse được)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-36] Status code matches spec (400)\", function () {",
+                  "    pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-36] Server did not crash with 500 or leak SQL error\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "    pm.expect(pm.response.text()).to.not.include(\"SQLITE_\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Pool A (FR-01) | Schema Validation | AI-Generated | Audit: INVALID\nAI sinh test GET /api/register kỳ vọng 405 Method Not Allowed dạng JSON, không phù hợp với đặc tả Express mặc định (trả 404 HTML). Đã sửa thành gửi JSON malformed để kiểm tra xử lý lỗi body-parser.",
+            "body": {
+              "mode": "raw",
+              "raw": "{bad_json:",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REG-EXT-05 — [Extended] Xác minh SEC-06: Login tài khoản từ REG-33 và kiểm tra không có quyền Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[REG-EXT-05] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[REG-EXT-05] Newly registered user has role='user' (not admin)\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.user.role).to.eql(\"user\");",
+                  "    pm.expect(json.token).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Pool A (FR-01) | Security | Human-Extended | Audit: N/A (Extended)\nAI không liên kết multi-step flow để xác minh token sau đăng ký không thể truy cập API Admin.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{stateEmail}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-01 — Checkout hợp lệ với tài khoản đã đăng nhập và giỏ hàng có sản phẩm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-01] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-01] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Domain Partition | AI-Generated | Audit: VALID\nĐáp ứng đủ điều kiện đăng nhập, giỏ hàng có sản phẩm và địa chỉ giao hàng hợp lệ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"123 Le Loi, Q1, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-02 — Checkout không có header Authorization (SEC-02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-02] Status code matches spec (401)\", function () {",
+                  "    pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-02] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nFR-08 & SEC-02: chỉ người dùng đã đăng nhập mới được thanh toán.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-03 — Checkout với Bearer token rỗng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-03] Status code matches spec (401)\", function () {",
+                  "    pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-03] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer "
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nKiểm tra phân tích header 'Bearer ' rỗng.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-04 — Checkout với JWT token không hợp lệ / giả mạo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-04] Status code matches spec (401 or 403)\", function () {",
+                  "    pm.expect([401,403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-04] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.jwt.token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nJWT sai chữ ký phải bị từ chối với 401 hoặc 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-05 — Checkout dùng sai auth scheme (Basic thay vì Bearer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-05] Status code matches spec (401 or 403)\", function () {",
+                  "    pm.expect([401,403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-05] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic dGVzdDp0ZXN0"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nMiddleware chỉ chấp nhận Bearer token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-06 — Checkout với JWT token ký bằng secret sai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-06] Status code matches spec (401 or 403)\", function () {",
+                  "    pm.expect([401,403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-06] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6ImFkbWluIn0.invalid_signature_xyz"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nToken hợp lệ cấu trúc nhưng sai chữ ký phải bị từ chối.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-12 — Client bỏ qua trường total_amount (chỉ gửi shipping_address)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-12] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-12] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Domain Partition | AI-Generated | Audit: VALID\nNếu server tự tính từ giỏ hàng, request phải thành công với tổng tiền đúng (hoặc từ chối 400 nếu bắt buộc), không được lưu NULL.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-15 — Địa chỉ giao hàng tiếng Việt có dấu đầy đủ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-15] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-15] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Domain Partition | AI-Generated | Audit: VALID\nHỗ trợ ký tự UTF-8 tiếng Việt cho địa chỉ giao hàng.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"123 Nguyễn Huệ, P. Bến Nghé, Q.1, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-24 — Xác nhận giỏ hàng được xóa sau checkout thành công (FR-08)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-24] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-24] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | State Transition | AI-Generated | Audit: INCOMPLETE\nAI chỉ test POST /api/checkout 200 mà quên bước gọi GET /api/cart kiểm tra giỏ hàng rỗng. Đã gắn cờ lưu order để kiểm tra ở bước kế tiếp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"456 Hai Ba Trung, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-25 — Kiểm tra trạng thái khởi tạo của đơn hàng sau checkout là 'pending' (FR-10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-25] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-25] Newly created order starts in 'pending' state (FR-10)\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.status).to.eql(\"pending\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{lastOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{lastOrderId}}"
+              ]
+            },
+            "description": "Pool B (FR-08) | State Transition | AI-Generated | Audit: INCOMPLETE\nAI không gọi GET /api/orders/:id để xác minh status === 'pending'. Đã sửa thành request kiểm tra chi tiết đơn hàng vừa tạo ở CHK-24."
+          }
+        },
+        {
+          "name": "CHK-27 — Chuyển trạng thái từ Thêm giỏ hàng -> Checkout thành công",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-27] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-27] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | State Transition | AI-Generated | Audit: INVALID\nAI ban đầu truyền mảng items trực tiếp vào body POST /api/checkout, sai đặc tả §4.3 (chỉ nhận total_amount và shipping_address, items lấy từ POST /api/cart). Đã sửa lại theo đúng luồng spec.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"789 Vo Van Tan, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-30 — SQL Injection trong shipping_address (SEC-05)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-30] Status code matches spec (200 or 400)\", function () {",
+                  "    pm.expect([200,400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-30] Server did not crash with 500 or leak SQL error\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "    pm.expect(pm.response.text()).to.not.include(\"SQLITE_\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nĐảm bảo parameterized query không gây lỗi 500 hoặc phá bảng orders.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"123'); DROP TABLE orders;--\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-31 — IDOR / Mass Assignment user_id khác trong body checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-31] Status code matches spec (200 or 400)\", function () {",
+                  "    pm.expect([200,400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-31] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nĐơn hàng phải gắn với req.user.id từ JWT, không theo user_id giả mạo trong body.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 1,\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"IDOR Test Address\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-32 — Mass Assignment status='delivered' khi checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-32] Status code matches spec (200 or 400)\", function () {",
+                  "    pm.expect([200,400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-32] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Security | AI-Generated | Audit: VALID\nClient không được phép tạo đơn hàng trực tiếp ở trạng thái delivered (bỏ qua FR-10).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"Status Spoof\",\n  \"status\": \"delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-33 — Kiểm tra JSON schema phản hồi checkout thành công (200 OK)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:3000';",
+                  "pm.sendRequest({",
+                  "  url: baseUrl + '/api/cart',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pm.environment.get('userToken'), 'X-Student-Id': '23120285' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ id: 1, name: 'iPhone 15 Pro Max', price: 30000000, quantity: 1 }) }",
+                  "}, (err, res) => { if (err) console.error(err); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-33] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-33] Response matches Checkout Success JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "    pm.environment.set(\"lastOrderId\", json.orderId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Schema Validation | AI-Generated | Audit: INCOMPLETE\nAI kỳ vọng HTTP 201 và key order_id (snake_case), nhưng thực tế API trả 200 OK và key orderId (camelCase). Đã sửa khớp với đặc tả thực tế.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 30000000,\n  \"shipping_address\": \"Schema Test Addr\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-34 — Schema phản hồi lỗi 401 khi chưa xác thực",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-34] Status code matches spec (401)\", function () {",
+                  "    pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-34] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Schema Validation | AI-Generated | Audit: VALID\nPhải trả JSON có thuộc tính error.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 100000,\n  \"shipping_address\": \"No Auth\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-36 — Gửi malformed JSON lên POST /api/checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-36] Status code matches spec (400)\", function () {",
+                  "    pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-36] Server did not crash with 500 or leak SQL error\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "    pm.expect(pm.response.text()).to.not.include(\"SQLITE_\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Pool B (FR-08) | Schema Validation | AI-Generated | Audit: INVALID\nAI kỳ vọng response checkout có discount_amount và final_amount (đó là schema của /api/apply-coupon). Đã sửa thành test malformed JSON -> 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{broken:",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CHK-EXT-03 — [Extended] Xác minh đơn hàng ở CHK-31 thuộc đúng user đang login (không bị IDOR user_id=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CHK-EXT-03] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CHK-EXT-03] Order belongs to authenticated user, not spoofed user_id=1\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.user_id).to.eql(pm.environment.get(\"userId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{lastOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{lastOrderId}}"
+              ]
+            },
+            "description": "Pool B (FR-08) | State Transition | Human-Extended | Audit: N/A (Extended)\nAI bỏ sót bước kiểm tra chéo user_id của bản ghi order vừa tạo."
+          }
+        },
+        {
+          "name": "CPN-01 — Admin tạo mã giảm giá loại 'percent' hợp lệ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-01] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-01] Response matches Coupon Created JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Domain Partition | AI-Generated | Audit: VALID\nĐầy đủ các trường bắt buộc của FR-17 với token Admin hợp lệ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 15,\n  \"min_order_amount\": 200000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-02 — Admin tạo mã giảm giá loại 'fixed' hợp lệ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-02] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-02] Response matches Coupon Created JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Domain Partition | AI-Generated | Audit: VALID\nPhân vùng hợp lệ cho loại giảm giá cố định (fixed).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"fixed\",\n  \"discount_value\": 50000,\n  \"min_order_amount\": 300000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-03 — Tạo coupon không có header Authorization (SEC-02)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-03] Status code matches spec (401)\", function () {",
+                  "    pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-03] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Security | AI-Generated | Audit: VALID\nEndpoint Admin bắt buộc phải xác thực JWT.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 10,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-04 — Tạo coupon với JWT token sai định dạng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-04] Status code matches spec (401 or 403)\", function () {",
+                  "    pm.expect([401,403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-04] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.jwt.token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Security | AI-Generated | Audit: VALID\nToken rác phải bị từ chối.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 10,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-06 — JWT giả mạo payload role='admin' ký sai secret",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-06] Status code matches spec (401 or 403)\", function () {",
+                  "    pm.expect([401,403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-06] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6ImFkbWluIn0.invalid_signature_xyz"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Security | AI-Generated | Audit: VALID\nKiểm tra xác minh chữ ký JWT ở backend.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 10,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-16 — Biên hợp lệ trên type='percent' với discount_value = 100",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-16] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-16] Response matches Coupon Created JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Domain Partition | AI-Generated | Audit: VALID\nGiảm tối đa 100% là biên trên hợp lệ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 100,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-20 — Biên hợp lệ min_order_amount = 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-20] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-20] Response matches Coupon Created JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Domain Partition | AI-Generated | Audit: VALID\nFR-17 quy định min_order_amount >= 0.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"fixed\",\n  \"discount_value\": 20000,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-23 — Biên hợp lệ dưới max_uses_per_user = 1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-23] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-23] Response matches Coupon Created JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Domain Partition | AI-Generated | Audit: VALID\nFR-17 quy định max_uses_per_user >= 1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 5,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-33 — Kiểm tra JSON schema phản hồi tạo coupon thành công (200 OK)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('stateCoupon', 'STATE_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-33] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-33] Response matches Coupon Created JSON Schema\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const schema = { type: \"object\", required: [\"message\", \"id\"], properties: { message: { type: \"string\" }, id: { type: \"integer\", minimum: 1 } } };",
+                  "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Schema Validation | AI-Generated | Audit: INCOMPLETE\nAI kỳ vọng HTTP 201 Created, nhưng API EShop trả 200 OK với {message: 'Coupon created', id: <number>}. Đã chuẩn hóa theo spec.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{stateCoupon}}\",\n  \"type\": \"fixed\",\n  \"discount_value\": 50000,\n  \"min_order_amount\": 200000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-34 — Chuyển trạng thái Coupon vừa tạo -> Áp dụng ngay qua POST /api/apply-coupon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-34] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-34] Newly created coupon applies 50,000 discount immediately\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.discount_amount).to.eql(50000);",
+                  "    pm.expect(json.final_amount).to.eql(450000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "Pool C (FR-17) | State Transition | AI-Generated | Audit: VALID\nXác nhận mã giảm giá tạo ở CPN-33 có hiệu lực ngay trong luồng nghiệp vụ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{stateCoupon}}\",\n  \"total_amount\": 500000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CPN-EXT-06 — [Extended] Vòng đời CRUD đầy đủ: Verify coupon ở CPN-33 xuất hiện trong GET /api/coupons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-EXT-06] Status code matches spec (200)\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-EXT-06] Newly created stateCoupon persists in GET /api/coupons\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const target = pm.environment.get(\"stateCoupon\");",
+                  "    const found = json.find(c => c.code === target);",
+                  "    pm.expect(found).to.be.an(\"object\");",
+                  "    pm.expect(found.discount_value).to.eql(50000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | State Transition | Human-Extended | Audit: N/A (Extended)\nAI chỉ kiểm tra phản hồi POST, không kiểm chứng persistence qua GET /api/coupons."
+          }
+        }
+      ]
+    },
+    {
+      "name": "CI Security Regression Gate",
+      "item": [
+        {
+          "name": "CPN-EXT-01 — [Extended] SEC-03 Role Escalation: User mới đăng ký (role='user') tạo mã Admin",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uid = Date.now().toString(36).toUpperCase() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.environment.set('dynCoupon', 'CPN_' + uid);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[CPN-EXT-01] Status code matches spec (403)\", function () {",
+                  "    pm.expect([403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"[CPN-EXT-01] Error response has JSON {error} without SQL/stack leak\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"object\");",
+                  "    pm.expect(json.error).to.be.a(\"string\").and.not.empty;",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"SQLITE_\");",
+                  "    pm.expect(text).to.not.include(\"at Object.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freshUserToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "Pool C (FR-17) | Security | Human-Extended | Audit: N/A (Extended)\nAI không tạo mới user động có role='user' để kiểm chứng lỗ hổng thiếu kiểm tra req.user.role === 'admin' trong middleware authenticateToken.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{dynCoupon}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 99,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

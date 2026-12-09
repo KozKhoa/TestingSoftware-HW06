@@ -1,0 +1,9 @@
+caseId,name,email,password,uniqueEmail,expectedStatus,description
+DDT-01,Nguyen Van A,ddt_valid@test.com,Password123!,true,200,Valid standard user
+DDT-02,Nguyễn Thị B,ddt_unicode@test.com,Abcdef1!,true,200,Valid boundary 8-char password & Unicode name
+DDT-03,User Plus,ddt+tag@eshop.com,Strong99$,true,200,Valid plus-subaddressing email
+DDT-04,,ddt_noname@test.com,Password123!,true,400,Empty name (Exposes validation bug)
+DDT-05,Bad Email,notanemail,Password123!,false,400,Invalid email format (Exposes validation bug)
+DDT-06,Short Pass,ddt_short@test.com,Abc1!,true,400,Weak 5-char password (Exposes validation bug)
+DDT-07,No Special,ddt_nospec@test.com,Abcdef12,true,400,Missing special char (Exposes validation bug)
+DDT-08,Dup User,test@eshop.com,Password123!,false,409,Duplicate email (Exposes missing UNIQUE constraint)

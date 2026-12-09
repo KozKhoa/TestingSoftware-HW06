@@ -1,0 +1,98 @@
+{
+  "info": {
+    "_postman_id": "hw06-eshop-23120285-ddt",
+    "name": "EShop HW06 Register DDT (23120285)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "studentId",
+      "value": "23120285"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const sid = pm.environment.get(\"studentId\") || pm.collectionVariables.get(\"studentId\") || \"23120285\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: sid });",
+          "console.log(\"[Pre-request] Request:\", pm.info.requestName, \"| X-Student-Id:\", sid);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Header X-Student-Id is present\", function () {",
+          "    pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(\"23120285\");",
+          "});",
+          "pm.test(\"Response time < 2000ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "DDT - POST /api/register",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let email = pm.iterationData.get(\"email\");",
+              "if (pm.iterationData.get(\"uniqueEmail\") === \"true\" || pm.iterationData.get(\"uniqueEmail\") === true) {",
+              "    email = Date.now() + \"_\" + Math.floor(Math.random()*10000) + \"_\" + email;",
+              "}",
+              "pm.environment.set(\"ddtEmail\", email);",
+              "pm.environment.set(\"ddtName\", pm.iterationData.get(\"name\"));",
+              "pm.environment.set(\"ddtPassword\", pm.iterationData.get(\"password\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cid = pm.iterationData.get(\"caseId\");",
+              "const exp = Number(pm.iterationData.get(\"expectedStatus\"));",
+              "pm.test(\"[\" + cid + \"] \" + pm.iterationData.get(\"description\") + \" -> status \" + exp, function () {",
+              "    pm.expect(pm.response.code).to.eql(exp);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{ddtName}}\",\n  \"email\": \"{{ddtEmail}}\",\n  \"password\": \"{{ddtPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "register"
+          ]
+        }
+      }
+    }
+  ]
+}

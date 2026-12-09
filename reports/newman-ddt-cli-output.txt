@@ -1,0 +1,146 @@
+newman
+
+EShop HW06 Register DDT (23120285)
+
+Iteration 1/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 21ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  ✓  [DDT-01] Valid standard user -> status 200
+
+Iteration 2/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 9ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  ✓  [DDT-02] Valid boundary 8-char password & Unicode name -> status 200
+
+Iteration 3/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  ✓  [DDT-03] Valid plus-subaddressing email -> status 200
+
+Iteration 4/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  1. [DDT-04] Empty name (Exposes validation bug) -> status 400
+
+Iteration 5/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  2. [DDT-05] Invalid email format (Exposes validation bug) -> status 400
+
+Iteration 6/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 5ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  3. [DDT-06] Weak 5-char password (Exposes validation bug) -> status 400
+
+Iteration 7/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 4ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  4. [DDT-07] Missing special char (Exposes validation bug) -> status 400
+
+Iteration 8/8
+
+→ DDT - POST /api/register
+  ┌
+  │ '[Pre-request] Request:', 'DDT - POST /api/register', 
+  │ '| X-Student-Id:', '23120285'
+  └
+  POST http://localhost:3000/api/register [200 OK, 317B, 6ms]
+  ✓  Header X-Student-Id is present
+  ✓  Response time < 2000ms
+  5. [DDT-08] Duplicate email (Exposes missing UNIQUE constraint) -> status 409
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               8 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │               8 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              16 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              16 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              24 │               5 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 257ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 400B (approx)                          │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 7ms [min: 4ms, max: 21ms, s.d.: 5ms] │
+└─────────────────────────────────────────────────────────────┘
+
+  #  failure         detail                                                                     
+                                                                                                
+ 1.  AssertionError  [DDT-04] Empty name (Exposes validation bug) -> status 400                 
+     iteration: 4    expected 200 to deeply equal 400                                           
+                     at assertion:0 in test-script                                              
+                     inside "DDT - POST /api/register"                                          
+                                                                                                
+ 2.  AssertionError  [DDT-05] Invalid email format (Exposes validation bug) -> status 400       
+     iteration: 5    expected 200 to deeply equal 400                                           
+                     at assertion:0 in test-script                                              
+                     inside "DDT - POST /api/register"                                          
+                                                                                                
+ 3.  AssertionError  [DDT-06] Weak 5-char password (Exposes validation bug) -> status 400       
+     iteration: 6    expected 200 to deeply equal 400                                           
+                     at assertion:0 in test-script                                              
+                     inside "DDT - POST /api/register"                                          
+                                                                                                
+ 4.  AssertionError  [DDT-07] Missing special char (Exposes validation bug) -> status 400       
+     iteration: 7    expected 200 to deeply equal 400                                           
+                     at assertion:0 in test-script                                              
+                     inside "DDT - POST /api/register"                                          
+                                                                                                
+ 5.  AssertionError  [DDT-08] Duplicate email (Exposes missing UNIQUE constraint) -> status 409 
+     iteration: 8    expected 200 to deeply equal 409                                           
+                     at assertion:0 in test-script                                              
+                     inside "DDT - POST /api/register"                                          

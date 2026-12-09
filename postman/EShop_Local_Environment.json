@@ -1,0 +1,36 @@
+{
+  "id": "hw06-eshop-local-env",
+  "name": "EShop Local Environment (23120285)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "enabled": true
+    },
+    {
+      "key": "studentId",
+      "value": "23120285",
+      "enabled": true
+    },
+    {
+      "key": "userEmail",
+      "value": "test@eshop.com",
+      "enabled": true
+    },
+    {
+      "key": "userPassword",
+      "value": "Test1234!",
+      "enabled": true
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@eshop.com",
+      "enabled": true
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!",
+      "enabled": true
+    }
+  ]
+}
