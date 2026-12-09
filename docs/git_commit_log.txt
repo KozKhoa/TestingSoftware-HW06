@@ -1,4 +1,39 @@
-commit d105fcc706e95c701061d7c31a4595b559cec2ba (HEAD -> main)
+commit 0b7c8154a9b4c450bce41864f7f6d9fa7c78fa19 (HEAD -> main)
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 11:53:10 2026 +0700
+
+    docs(reports): embed self-drawn diagram, video link, and FIT@HCMUS AI-02 audit docx
+
+ AI_LOG.md                                          | 195 +++++++++++++++++++++
+ README.md                                          |   4 +-
+ docs/AGENT_SKILL_DESIGN.md                         |  10 +-
+ docs/AI_AUDIT_REPORT.md                            |  38 ----
+ docs/AI_AUDIT_REPORT.pdf                           | Bin 96543 -> 0 bytes
+ docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx | Bin 0 -> 30667 bytes
+ .../agent_skill_architecture_self_drawn.png        | Bin 0 -> 559421 bytes
+ reports/HW06_API_Testing_Report.md                 |   5 +-
+ reports/HW06_API_Testing_Report.pdf                | Bin 593655 -> 965950 bytes
+ 9 files changed, 206 insertions(+), 46 deletions(-)
+
+commit b20ab57aff41e23a7f34cb3e3bc2ec9947eea4f7 (origin/main, origin/HEAD)
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:49:28 2026 +0700
+
+    docs(agents): add guidelines for commit message formatting and AI usage logging
+
+ AGENTS.md | 117 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 117 insertions(+)
+
+commit abe08839f7e8a521e54312217c69aac1de1a03e1
+Author: KozKhoa <khoahuynh787898@gmail.com>
+Date:   Wed Dec 9 10:47:27 2026 +0700
+
+    docs(docs): export git commit log to docs/git_commit_log.txt
+
+ docs/git_commit_log.txt | 148 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 148 insertions(+)
+
+commit d105fcc706e95c701061d7c31a4595b559cec2ba
 Author: KozKhoa <khoahuynh787898@gmail.com>
 Date:   Wed Dec 9 10:47:27 2026 +0700
 
@@ -42,7 +77,7 @@ Date:   Wed Dec 9 10:45:13 2026 +0700
  docs/openapi.yaml                                  | 296 +++++++++++++++++++++
  6 files changed, 721 insertions(+), 1 deletion(-)
 
-commit 386581ad2daf3b6dfe58127a5d9f42e4cc7ba0dd (origin/main, origin/HEAD)
+commit 386581ad2daf3b6dfe58127a5d9f42e4cc7ba0dd
 Author: KozKhoa <khoahuynh787898@gmail.com>
 Date:   Wed Dec 9 10:44:28 2026 +0700
 
