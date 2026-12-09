@@ -358,13 +358,13 @@ Tôi đã kiểm tra toàn bộ checklist nộp bài (Mục 14), bổ sung thêm
 | **OpenAPI (Optional + Audited)** | `docs/openapi.yaml`, `docs/OPENAPI_AUDIT.md` | Đạt |
 | **Bug Report & GitHub Issues Screenshots** | `docs/BUG_REPORT.md`, `docs/BUG_REPORT.pdf`, `docs/screenshots/bug_*.png`, `docs/screenshots/github_issues_page.png` | Đạt |
 | **AI Critique (MD + PDF, 200–300 words)** | `docs/AI_CRITIQUE.md`, `docs/AI_CRITIQUE.pdf` (245 từ) | Đạt |
-| **AI Audit Report & Log** | `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`, `AI_LOG.md` | Đạt *(xem lưu ý dưới)* |
+| **AI Audit Report & Log** | `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`, `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.pdf`, `AI_LOG.md` | Đạt *(xem lưu ý dưới)* |
 | **Git Commit Log** | `docs/git_commit_log.txt` | Đạt |
 | **Loại trừ file rác** | Không chứa `node_modules/`, `.git/`, `eshop-sut/`, `database.sqlite` | Đạt |
 
 ### 2. Lưu ý quan trọng trước khi nộp lên Moodle
-1. **Điền 3 chỗ trống cá nhân trong `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`:** File `.docx` hiện vẫn còn 3 placeholder `[ĐIỀN HỌ TÊN IN HOA]`, `[ĐIỀN LỚP / KHÓA]` và `[ĐIỀN TÊN GIẢNG VIÊN]` ở bảng Thông tin & Chữ ký. Nếu nộp bản đầy đủ tên/lớp hoặc xuất thêm PDF cho mẫu AI-02, bạn mở file `.docx` điền 3 ô đó và chạy lại lệnh đóng gói zip tương tự là xong.
-2. **File `reports/newman-report.html`:** Trong git hiện có bản cập nhật mới từ lúc bạn chạy lại `npm run test:api`; tôi đã giữ nguyên bản mới nhất này đưa vào `.zip`.
+1. **Còn 1 chỗ trống họ tên trong `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx` (và bản `.pdf`):** Tôi kiểm tra thấy bạn đã điền lớp/khóa và giảng viên lúc 11:55 và xuất sẵn `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.pdf`, nhưng trong file vẫn còn sót chuỗi `[ĐIỀN HỌ TÊN IN HOA]`. Bạn hãy điền nốt họ tên, xuất lại PDF và nén lại nếu cần.
+2. **Trạng thái Git local:** Các thay đổi bạn mới chỉnh ở `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.docx`, `docs/[AI-02] - FIT@HCMUS - AI Audit Report_Vn.pdf` và `reports/newman-report.html` đều đã được đóng gói trong file `.zip`, nhưng chưa commit lên GitHub (nếu muốn đồng bộ luôn lên repo công khai thì có thể commit + push thêm).
 ````
 
 ---
